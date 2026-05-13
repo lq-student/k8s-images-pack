@@ -1,0 +1,28 @@
+name: Pack Flannel Images
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Flannel images
+        run: |
+          docker pull docker.io/flannel/flannel:v0.28.4
+          docker pull docker.io/flannel/flannel-cni-plugin:v1.9.1-flannel1
+
+      - name: Save images to tar
+        run: |
+          docker save \
+            docker.io/flannel/flannel:v0.28.4 \
+            docker.io/flannel/flannel-cni-plugin:v1.9.1-flannel1 \
+            -o flannel-images.tar
+          ls -lh flannel-images.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flannel-images
+          path: flannel-images.tar
