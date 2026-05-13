@@ -3,6 +3,9 @@ name: Pack Flannel Images
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   pack:
     runs-on: ubuntu-latest
@@ -26,3 +29,12 @@ jobs:
         with:
           name: flannel-images
           path: flannel-images.tar
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: flannel-v0.28.4
+          name: flannel-v0.28.4
+          files: flannel-images.tar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
