@@ -1,0 +1,37 @@
+name: Pack Curl Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull curl image
+        run: |
+          docker pull docker.io/curlimages/curl:8.12.1
+
+      - name: Save image
+        run: |
+          docker save docker.io/curlimages/curl:8.12.1 -o curl-image.tar
+          gzip -9 curl-image.tar
+          ls -lh curl-image.tar.gz
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: curl-image
+          path: curl-image.tar.gz
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: curl-image
+          name: curl-image
+          files: curl-image.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
