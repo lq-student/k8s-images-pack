@@ -1,0 +1,37 @@
+name: Pack Locust Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Locust image
+        run: |
+          docker pull docker.io/locustio/locust:latest
+
+      - name: Save image
+        run: |
+          docker save docker.io/locustio/locust:latest -o locust-image.tar
+          gzip -9 locust-image.tar
+          ls -lh locust-image.tar.gz
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: locust-image
+          path: locust-image.tar.gz
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: locust-image
+          name: locust-image
+          files: locust-image.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
